@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { Role } from "@/lib/access";
 import type { DocumentContent } from "@/lib/db/schema";
 import { editorExtensions } from "@/lib/editor/extensions";
+import { ShareDialog } from "@/components/share-dialog";
 import { SaveStatus } from "./save-status";
 import { Toolbar } from "./toolbar";
 import { useAutosave } from "./use-autosave";
@@ -77,10 +78,14 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
             ← Documents
           </Link>
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-            {role === "owner" ? "Owner" : `Shared · Owner: ${ownerName}`}
+            {role === "owner" ? "Owner" : `Shared with you by ${ownerName}`}
           </span>
         </div>
-        <SaveStatus status={status} onRetry={() => void flush()} />
+        <div className="flex items-center gap-3">
+          {/* Only the owner can share; the API enforces it too (#15). */}
+          {role === "owner" && <ShareDialog documentId={documentId} />}
+          <SaveStatus status={status} onRetry={() => void flush()} />
+        </div>
       </div>
 
       {conflict && (
