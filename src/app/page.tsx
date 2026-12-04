@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth/current-user";
 import { getDb } from "@/lib/db";
 import { formatRelative } from "@/lib/format-time";
 import { DeleteDocumentMenu } from "@/components/delete-document-menu";
+import { ImportControls } from "@/components/import-controls";
 import { NewDocumentButton } from "@/components/new-document-button";
 
 export default async function HomePage() {
@@ -13,9 +14,11 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-2xl font-semibold">Documents</h1>
-        <NewDocumentButton />
+        <ImportControls>
+          <NewDocumentButton />
+        </ImportControls>
       </div>
 
       <section aria-labelledby="owned-heading">

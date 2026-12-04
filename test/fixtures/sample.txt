@@ -1,0 +1,6 @@
+Quarterly notes
+
+These are plain text notes.
+They keep their line break.
+
+A second paragraph with <b>tags</b> & an ampersand.
