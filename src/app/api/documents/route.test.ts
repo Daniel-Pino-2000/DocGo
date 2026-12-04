@@ -91,7 +91,7 @@ describe("documents API", () => {
       document: { content: unknown };
       role: string;
     };
-    expect(read.role).toBe("shared");
+    expect(read.role).toBe("editor");
     expect(read.document.content).toEqual(doc("hello"));
 
     const deleted = await item.DELETE(json("DELETE"), ctx(id));

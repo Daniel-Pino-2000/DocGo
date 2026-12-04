@@ -51,6 +51,8 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
   const { status, update, flush } = useAutosave(documentId, initialVersion);
   const [title, setTitle] = useState(initialTitle);
   const conflict = status === "conflict";
+  // Viewers (#26) get the document read-only: no toolbar, no title editing, nothing to save.
+  const viewOnly = role === "viewer";
   const lastContent = useRef(fingerprint(initialContent));
 
   const editor = useEditor({
@@ -58,6 +60,7 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
     content: initialContent,
     // Server-rendered HTML would differ from the client's first render otherwise.
     immediatelyRender: false,
+    editable: !viewOnly,
     editorProps: {
       attributes: { class: "doc-editor", "aria-label": "Document content", role: "textbox" },
     },
@@ -73,8 +76,8 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
 
   // After a conflict the user's text stays on screen but can't be edited into a lost save.
   useEffect(() => {
-    editor?.setEditable(!conflict);
-  }, [editor, conflict]);
+    editor?.setEditable(!conflict && !viewOnly);
+  }, [editor, conflict, viewOnly]);
 
   // Ctrl/⌘+S saves now instead of the browser's "save page" dialog.
   useEffect(() => {
@@ -124,6 +127,9 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
             {role === "owner" ? "Owner" : `Shared with you by ${ownerName}`}
           </span>
+          {viewOnly && (
+            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">View only</span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {/* Only the owner can share; the API enforces it too (#15). */}
@@ -136,7 +142,7 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
             Download .md
           </button>
           {role === "owner" && <ShareDialog documentId={documentId} />}
-          <SaveStatus status={status} onRetry={() => void flush()} />
+          {!viewOnly && <SaveStatus status={status} onRetry={() => void flush()} />}
         </div>
       </div>
 
@@ -156,14 +162,14 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
       <input
         aria-label="Document title"
         value={title}
-        readOnly={conflict}
+        readOnly={conflict || viewOnly}
         maxLength={200}
         onChange={(event) => changeTitle(event.target.value)}
         onBlur={finishTitle}
         className="mb-4 w-full rounded-md border border-transparent px-2 py-1 text-3xl font-semibold tracking-tight hover:border-slate-200 focus:border-slate-300 focus:outline-none"
       />
 
-      {editor && <Toolbar editor={editor} />}
+      {editor && !viewOnly && <Toolbar editor={editor} />}
       <EditorContent editor={editor} className="mt-3 rounded-lg border border-slate-200 bg-white px-6 py-5 sm:px-10" />
     </div>
   );
