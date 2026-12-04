@@ -52,9 +52,9 @@ describe("getDocumentAccess and can", () => {
     }
   });
 
-  it("lets a shared user read and edit but not delete or share", async () => {
+  it("lets an editor read and edit but not delete or share", async () => {
     const access = await getDocumentAccess(db, bob, docId);
-    expect(access?.role).toBe("shared");
+    expect(access?.role).toBe("editor");
     expect(can(access!, "read")).toBe(true);
     expect(can(access!, "edit")).toBe(true);
     expect(can(access!, "delete")).toBe(false);
@@ -111,5 +111,21 @@ describe("listDocumentsForUser", () => {
     const bobLists = await listDocumentsForUser(db, bob);
     expect(bobLists.owned.map((d) => d.title)).toEqual(["Bob's own"]);
     expect(bobLists.shared).toMatchObject([{ id: docId, title: "Plan", ownerName: "Alice" }]);
+  });
+});
+
+describe("viewer role (#26)", () => {
+  it("lets a viewer read but not edit, delete or share", async () => {
+    await db
+      .update(documentShares)
+      .set({ role: "viewer" })
+      .where(and(eq(documentShares.documentId, docId), eq(documentShares.userId, bob)));
+    const access = await getDocumentAccess(db, bob, docId);
+    expect(access?.role).toBe("viewer");
+    expect(can(access!, "read")).toBe(true);
+    expect(can(access!, "edit")).toBe(false);
+    expect(can(access!, "delete")).toBe(false);
+    expect(can(access!, "share")).toBe(false);
+    await expect(requireAccess(db, bob, docId, "edit")).rejects.toBeInstanceOf(ForbiddenError);
   });
 });

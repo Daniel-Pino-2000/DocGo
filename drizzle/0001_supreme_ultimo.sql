@@ -1,0 +1,2 @@
+ALTER TABLE "document_shares" ADD COLUMN "role" text DEFAULT 'editor' NOT NULL;--> statement-breakpoint
+ALTER TABLE "document_shares" ADD CONSTRAINT "document_shares_role" CHECK ("document_shares"."role" in ('editor', 'viewer'));

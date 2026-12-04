@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import { DEMO_USERS } from "@/lib/auth/demo-users";
 
+type ShareRole = "editor" | "viewer";
 type Person = { id: string; name: string; email: string };
-type People = { owner: Person; shared: Person[] };
+type People = { owner: Person; shared: (Person & { role: ShareRole })[] };
 type ApiError = { error?: { message?: string } };
 
 const buttonClass =
@@ -18,6 +19,7 @@ export function ShareDialog({ documentId }: { documentId: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [people, setPeople] = useState<People | null>(null);
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<ShareRole>("editor");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const base = `/api/documents/${documentId}/shares`;
@@ -60,9 +62,20 @@ export function ShareDialog({ documentId }: { documentId: string }) {
     const request = fetch(base, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, role }),
     }).catch(() => null);
     if (await change(request, "Couldn't share the document. Try again.")) setEmail("");
+  }
+
+  function changeRole(person: Person, next: ShareRole) {
+    return change(
+      fetch(`${base}/${person.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: next }),
+      }).catch(() => null),
+      `Couldn't change ${person.name}'s role. Try again.`,
+    );
   }
 
   function remove(person: Person) {
@@ -94,7 +107,7 @@ export function ShareDialog({ documentId }: { documentId: string }) {
           <label htmlFor={`share-email-${documentId}`} className="block text-sm font-medium">
             Email of a DocGo user
           </label>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex flex-wrap gap-2 sm:flex-nowrap">
             <input
               id={`share-email-${documentId}`}
               type="email"
@@ -105,6 +118,15 @@ export function ShareDialog({ documentId }: { documentId: string }) {
               autoComplete="off"
               className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
             />
+            <select
+              aria-label="Role for the new person"
+              value={role}
+              onChange={(event) => setRole(event.target.value as ShareRole)}
+              className="shrink-0 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+            >
+              <option value="editor">Editor</option>
+              <option value="viewer">Viewer</option>
+            </select>
             <button
               type="submit"
               disabled={busy || !email.trim()}
@@ -138,11 +160,21 @@ export function ShareDialog({ documentId }: { documentId: string }) {
               <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium">Owner</span>
             </li>
             {people.shared.map((person) => (
-              <li key={person.id} className="flex items-center justify-between gap-3 px-3 py-2">
+              <li key={person.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{person.name}</span>
                   <span className="block truncate text-slate-600">{person.email}</span>
                 </span>
+                <select
+                  aria-label={`Role for ${person.name}`}
+                  value={person.role}
+                  disabled={busy}
+                  onChange={(event) => void changeRole(person, event.target.value as ShareRole)}
+                  className="shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+                >
+                  <option value="editor">Editor</option>
+                  <option value="viewer">Viewer</option>
+                </select>
                 <button
                   type="button"
                   aria-label={`Remove ${person.name}`}

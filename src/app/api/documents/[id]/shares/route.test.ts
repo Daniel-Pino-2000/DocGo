@@ -28,12 +28,12 @@ async function addUser(email: string, name: string): Promise<User> {
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 const memberCtx = (id: string, userId: string) => ({ params: Promise.resolve({ id, userId }) });
 
-function share(email: unknown, id = docId): Promise<Response> {
+function share(email: unknown, id = docId, role?: string): Promise<Response> {
   return collection.POST(
     new Request("http://localhost", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, role }),
     }),
     ctx(id),
   );
@@ -44,7 +44,10 @@ const revoke = (userId: string, id = docId) =>
 
 const read = (id = docId) => documentRoute.GET(new Request("http://localhost"), ctx(id));
 
-type People = { owner: { id: string; email: string }; shared: { id: string; email: string }[] };
+type People = {
+  owner: { id: string; email: string };
+  shared: { id: string; email: string; role: string }[];
+};
 const people = async (): Promise<People> =>
   (await (await collection.GET(new Request("http://localhost"), ctx(docId))).json()) as People;
 
@@ -141,5 +144,69 @@ describe("sharing API", () => {
     expect((await share("bob@example.com", "nope")).status).toBe(404);
     expect((await revoke("nope")).status).toBe(404);
     expect((await revoke(bob.id)).status).toBe(204);
+  });
+});
+
+describe("viewer role (#26)", () => {
+  const patchDoc = (version = 1) =>
+    documentRoute.PATCH(
+      new Request("http://localhost", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "Changed", version }),
+      }),
+      ctx(docId),
+    );
+
+  const changeRole = (userId: string, role: string) =>
+    member.PATCH(
+      new Request("http://localhost", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role }),
+      }),
+      memberCtx(docId, userId),
+    );
+
+  it("lists the role, and a viewer can read but gets 403 on PATCH", async () => {
+    expect((await share("bob@example.com", docId, "viewer")).status).toBe(201);
+    expect((await people()).shared).toMatchObject([{ email: "bob@example.com", role: "viewer" }]);
+
+    currentUser = bob;
+    expect((await read()).status).toBe(200);
+    const edit = await patchDoc();
+    expect(edit.status).toBe(403);
+    expect(await errorCode(edit)).toBe("forbidden");
+  });
+
+  it("makes the new role take effect when the owner changes it", async () => {
+    await share("bob@example.com", docId, "viewer");
+    currentUser = alice;
+    expect((await changeRole(bob.id, "editor")).status).toBe(200);
+    currentUser = bob;
+    expect((await patchDoc()).status).toBe(200);
+
+    currentUser = alice;
+    expect((await changeRole(bob.id, "viewer")).status).toBe(200);
+    currentUser = bob;
+    expect((await patchDoc(2)).status).toBe(403);
+  });
+
+  it("changes the role when sharing again with an explicit one, and defaults to editor", async () => {
+    await share("bob@example.com");
+    expect((await people()).shared[0]?.role).toBe("editor");
+    expect((await share("bob@example.com", docId, "viewer")).status).toBe(200);
+    expect((await people()).shared[0]?.role).toBe("viewer");
+  });
+
+  it("lets only the owner change roles, and rejects bad roles and non-members", async () => {
+    await share("bob@example.com");
+    currentUser = bob;
+    expect((await changeRole(bob.id, "viewer")).status).toBe(403);
+    currentUser = alice;
+    const bad = await changeRole(bob.id, "admin");
+    expect(bad.status).toBe(400);
+    expect((await share("carol@example.com", docId, "admin")).status).toBe(400);
+    expect((await changeRole(carol.id, "viewer")).status).toBe(404);
   });
 });

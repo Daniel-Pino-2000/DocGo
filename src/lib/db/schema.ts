@@ -64,14 +64,20 @@ export const documentShares = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").$type<ShareRole>().notNull().default("editor"),
     createdAt: createdAt(),
   },
   (table) => [
+    check("document_shares_role", sql`${table.role} in ('editor', 'viewer')`),
     primaryKey({ columns: [table.documentId, table.userId] }),
     // "Shared with me" lists documents by user_id; the primary key only covers document_id first.
     index("document_shares_user_id_idx").on(table.userId),
   ],
 );
+
+/** What a shared user may do: `editor` edits, `viewer` only reads (#26). */
+export const SHARE_ROLES = ["editor", "viewer"] as const;
+export type ShareRole = (typeof SHARE_ROLES)[number];
 
 export type User = typeof users.$inferSelect;
 export type Document = typeof documents.$inferSelect;

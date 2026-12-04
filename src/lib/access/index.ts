@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db/connect";
-import { documentShares, documents, users, type Document } from "@/lib/db/schema";
+import { documentShares, documents, users, type Document, type ShareRole } from "@/lib/db/schema";
 import { ForbiddenError, NotFoundError } from "./errors";
 
 export { ConflictError, ForbiddenError, NotFoundError, UnauthenticatedError } from "./errors";
@@ -9,18 +9,21 @@ export { ConflictError, ForbiddenError, NotFoundError, UnauthenticatedError } fr
 /**
  * Who can do what with a document (#8). This is the only place that decides; every route asks it.
  *
- * | Action                      | Owner | Shared user | Anyone else |
- * | --------------------------- | ----- | ----------- | ----------- |
- * | Open, edit content, rename  | yes   | yes         | 404         |
- * | Delete, share, unshare      | yes   | 403         | 404         |
+ * | Action                      | Owner | Editor | Viewer | Anyone else |
+ * | --------------------------- | ----- | ------ | ------ | ----------- |
+ * | Open (read)                 | yes   | yes    | yes    | 404         |
+ * | Edit content, rename        | yes   | yes    | 403    | 404         |
+ * | Delete, share, unshare      | yes   | 403    | 403    | 404         |
  *
  * No access at all is a 404, not a 403, so the API never reveals that a document exists.
  */
 export type Action = "read" | "edit" | "delete" | "share";
-export type Role = "owner" | "shared";
+/** "editor" and "viewer" are the two roles a document can be shared with (#26). */
+export type Role = "owner" | ShareRole;
 export type DocumentAccess = { role: Role; document: Document };
 
 const OWNER_ONLY: ReadonlySet<Action> = new Set(["delete", "share"]);
+const EDITING: ReadonlySet<Action> = new Set(["edit"]);
 
 /** The user's role on the document and the document itself, or `null` when they have no access. */
 export async function getDocumentAccess(
@@ -33,15 +36,17 @@ export async function getDocumentAccess(
   if (document.ownerId === userId) return { role: "owner", document };
 
   const [share] = await db
-    .select({ userId: documentShares.userId })
+    .select({ role: documentShares.role })
     .from(documentShares)
     .where(and(eq(documentShares.documentId, documentId), eq(documentShares.userId, userId)))
     .limit(1);
-  return share ? { role: "shared", document } : null;
+  return share ? { role: share.role, document } : null;
 }
 
 export function can(access: DocumentAccess, action: Action): boolean {
-  return access.role === "owner" || !OWNER_ONLY.has(action);
+  if (access.role === "owner") return true;
+  if (OWNER_ONLY.has(action)) return false;
+  return access.role === "editor" || !EDITING.has(action);
 }
 
 /** `getDocumentAccess` plus the check: throws `NotFoundError` or `ForbiddenError` for the route error handler. */
