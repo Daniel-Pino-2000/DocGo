@@ -4,7 +4,7 @@
 
 - **Live app:** <https://docgo-blush.vercel.app>
 - **GitHub repo:** <https://github.com/Daniel-Pino-2000/DocGo>
-- **Walkthrough video:** TODO: paste the unlisted video link (also in `VIDEO_URL.txt`)
+- **Walkthrough video:** <https://youtu.be/rqcW1j5hHAM> (also in `VIDEO_URL.txt`)
 - **Google Drive folder:** TODO: paste the folder link
 
 ## What's included
