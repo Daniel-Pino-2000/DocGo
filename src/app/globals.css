@@ -4,3 +4,46 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
 }
+
+/* Document typography. Tailwind's reset removes heading and list styles, so the editor adds
+   them back. Only the formatting the editor supports is styled (#11). */
+.doc-editor {
+  min-height: 24rem;
+  line-height: 1.7;
+  outline: none;
+}
+.doc-editor > * + * {
+  margin-top: 0.75rem;
+}
+.doc-editor h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 1.5rem;
+}
+.doc-editor h2 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.3;
+  margin-top: 1.25rem;
+}
+.doc-editor h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1rem;
+}
+.doc-editor ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.doc-editor ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.doc-editor li > p {
+  margin: 0;
+}
+.doc-editor strong {
+  font-weight: 700;
+}
