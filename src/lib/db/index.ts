@@ -1,5 +1,6 @@
 import "server-only";
 import { connectFromEnv, type Db } from "./connect";
+import { seed } from "./seed";
 
 export type { Db } from "./connect";
 
@@ -28,6 +29,11 @@ export function getDb(): Promise<Db> {
 
 async function openDb(): Promise<Db> {
   const connection = connectFromEnv();
-  if (!process.env.DATABASE_URL?.trim()) await connection.migrate();
+  if (!process.env.DATABASE_URL?.trim()) {
+    await connection.migrate();
+    // Demo users must exist before anyone can sign in (#5). The seed is idempotent and never
+    // touches existing documents, so running it on every start is safe.
+    await seed(connection.db);
+  }
   return connection.db;
 }
