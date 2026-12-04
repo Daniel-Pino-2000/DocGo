@@ -1,64 +1,55 @@
-# Final steps checklist (issues #1, #23, #24, #25)
+# What's left, in plain steps
 
-Everything below needs your accounts, so it's yours to click; the code is done. In order:
+The live app works and has been checked, and the AI workflow note is written. What's left needs your
+own accounts: the video, the Google Drive folder and the submission form. About 40 minutes in all.
 
-## 1. Fix the live app (about 5 minutes)
+**Already done:** the live app is fixed and healthy ([health check](https://docgo-blush.vercel.app/api/health)),
+the final check on the live site passed, and `docs/AI_WORKFLOW.md` is finished.
 
-**What's wrong:** the live URL returns `503` from `/api/health`. The Vercel runtime log says
-`SESSION_SECRET must be at least 32 characters`: the variable exists but its value is too short.
+## 1. Read the AI workflow note once (5 minutes)
 
-1. Generate a value on your computer (PowerShell or any terminal), and copy the output:
+Open [docs/AI_WORKFLOW.md](AI_WORKFLOW.md). It is written in first person as you. If something is not how
+you remember it, change that line. Only keep what is true for you.
+
+## 2. Record the video (20 minutes)
+
+1. Open [docs/video-script.md](video-script.md). It has the timings and what to say.
+2. Open two browser windows side by side on <https://docgo-blush.vercel.app>: one normal window (Alice) and one private window (Bob). Sign in with the one-click buttons.
+3. Record with [Loom](https://www.loom.com) (free, 5-minute limit). Click "Record", pick "Screen", and start. Do one try first, then record for real. Small slips are fine.
+4. Never show the Vercel or Neon settings pages.
+5. Copy the share link Loom gives you. Open it in a private window to check that it plays without signing in.
+
+## 3. Put the video link in the project (5 minutes)
+
+1. Open `VIDEO_URL.txt` and replace the whole line with your link.
+2. Open `SUBMISSION.md`, find the line that says "TODO: paste the unlisted video link" and put the link there.
+3. Save, then in a terminal in the project folder:
    ```powershell
-   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   git switch -c docs/video-link
+   git add VIDEO_URL.txt SUBMISSION.md
+   git commit -m "Add the video link"
+   git push -u origin docs/video-link
    ```
-2. Open <https://vercel.com/daniel-d05d/docgo/settings/environment-variables>.
-3. Find `SESSION_SECRET` → **⋯** → **Edit** → paste the new value → keep **Production** and **Preview** ticked → **Save**. Don't show this page in the video.
-4. Open <https://vercel.com/daniel-d05d/docgo/deployments>, open the latest deployment's **⋯** menu → **Redeploy** (an env change only applies to new deployments).
-5. When it says Ready, open <https://docgo-blush.vercel.app/api/health>. You want `{"ok":true}`. Then sign in as Alice.
-6. If it still fails: <https://vercel.com/daniel-d05d/docgo/logs> shows the error; the app logs the real reason there.
+4. On GitHub open the pull request it offers, and click "Merge pull request" once the checks are green. (Or just ask Claude to do steps 1 to 4.)
 
-Then comment on issue [#1](https://github.com/Daniel-Pino-2000/DocGo/issues/1) "Production works" and close it.
+## 4. Make the Google Drive folder (10 minutes)
 
-## 2. Final check on the live app, issue #23 (about 10 minutes)
-
-Normal window as Alice, private window as Bob, on <https://docgo-blush.vercel.app>:
-
-- [ ] Alice: New document, rename it, use every toolbar button, wait for **Saved**, reload: all kept
-- [ ] Alice: import `test/fixtures/sample.txt`, `sample.md`, `sample.docx` (each opens with formatting); a `.pdf` shows a clear error
-- [ ] Alice shares a document with Bob (try **Viewer**, then change to **Editor**). Bob sees it under **Shared with me** with "Owner: Alice Rivera", edits it (as Editor), Alice reloads and sees the edit
-- [ ] Bob sees no **Share** or **Delete** on Alice's document; as a Viewer he sees **View only** and can't type
-- [ ] Same document in two tabs: editing the older tab shows the "changed somewhere else" banner
-- [ ] **Download .md** works
-- [ ] Phone width (browser dev tools, 375 px): usable
-- [ ] Vercel logs show no errors
-- [ ] Delete leftover test documents so the video starts clean
-
-Anything broken: tell me and I'll fix it before you record. Then close [#23](https://github.com/Daniel-Pino-2000/DocGo/issues/23).
-
-## 3. Make the AI workflow note yours (about 10 minutes)
-
-Open `docs/AI_WORKFLOW.md`. Resolve each `<!-- developer: ... -->` comment: add other tools you used, confirm the Vercel bullet is how you remember it, and reword anything that doesn't sound like you. Keep every PR link. Commit it on a branch (`docs/25-ai-workflow`) or ask me to.
-
-## 4. Record the video, issue #24 (about 20 minutes)
-
-Script: [docs/video-script.md](video-script.md). Tools: [Loom](https://www.loom.com) (free, 5-minute cap) or the Windows 11 Snipping Tool's screen recording uploaded to [YouTube Studio](https://studio.youtube.com) as **Unlisted**.
-
-- Copy the link, open it in a private window to check it plays.
-- Put it in `VIDEO_URL.txt` and the video line of `SUBMISSION.md` (or ask me).
-
-## 5. Submit, issue #25 (about 15 minutes)
-
-1. `git checkout main && git pull`
-2. No secrets in the repo (should print nothing except `.env.example` placeholders):
+1. In the project folder run:
    ```powershell
-   git grep -niE "postgres(ql)?://|neon\.tech/|SESSION_SECRET=."
-   ```
-3. Source archive (tracked files only):
-   ```powershell
+   git switch main
+   git pull
    git archive --format=zip -o DocGo-source.zip main
    ```
-4. In <https://drive.google.com> create a folder "DocGo – AI-Native Full Stack assignment" and upload `DocGo-source.zip`, `README.md`, `SUBMISSION.md`, `VIDEO_URL.txt`, `docs/ARCHITECTURE.md`, `docs/AI_WORKFLOW.md` and the `docs/screenshots/` images.
-5. Folder → **Share** → General access: **Anyone with the link**, **Viewer**. Open the link in a private window.
-6. Put the Drive link in `SUBMISSION.md`, merge, and re-upload that file.
-7. In the assignment form: **Video link** = the Loom/YouTube link; **Submission (Markdown)** = paste `SUBMISSION.md`.
-8. Last check in a private window: live URL, Drive link and video all open signed out. Submit, then comment "Submitted" on [#25](https://github.com/Daniel-Pino-2000/DocGo/issues/25).
+2. Go to <https://drive.google.com>, click New, then New folder, and name it "DocGo - AI-Native Full Stack assignment".
+3. Upload these into the folder: `DocGo-source.zip`, `README.md`, `SUBMISSION.md`, `VIDEO_URL.txt`, `docs/ARCHITECTURE.md`, `docs/AI_WORKFLOW.md`, and the four images from `docs/screenshots/`.
+4. Right-click the folder, choose Share, then under "General access" choose **Anyone with the link** and **Viewer**. Copy the link.
+5. Open that link in a private window to check you can see the files.
+
+## 5. Add the Drive link and submit (10 minutes)
+
+1. Put the Drive link into `SUBMISSION.md` (the "TODO: paste the folder link" line), then do the same save, commit and merge as in step 3. Upload the new `SUBMISSION.md` to the Drive folder, replacing the old one.
+2. Open the assignment form. In **Video Submission Link** paste your Loom link. In **Submission (Markdown)** paste everything from `SUBMISSION.md`.
+3. Last check in a private window: the live app, the Drive folder and the video all open without signing in.
+4. Submit. Then write "Submitted" in a comment on [issue #25](https://github.com/Daniel-Pino-2000/DocGo/issues/25).
+
+If you get stuck on any step, tell Claude which step and what you see on the screen.
