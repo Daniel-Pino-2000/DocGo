@@ -1,4 +1,5 @@
 import "server-only";
+import { parseServerEnv } from "@/lib/env";
 import { connectFromEnv, type Db } from "./connect";
 import { seed } from "./seed";
 
@@ -28,8 +29,11 @@ export function getDb(): Promise<Db> {
 }
 
 async function openDb(): Promise<Db> {
+  // In production this throws a clear error when DATABASE_URL is missing, instead of trying to
+  // create a PGlite database on Vercel's read-only file system (#7).
+  const { databaseUrl } = parseServerEnv();
   const connection = connectFromEnv();
-  if (!process.env.DATABASE_URL?.trim()) {
+  if (!databaseUrl) {
     await connection.migrate();
     // Demo users must exist before anyone can sign in (#5). The seed is idempotent and never
     // touches existing documents, so running it on every start is safe.
