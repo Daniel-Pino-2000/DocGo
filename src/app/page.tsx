@@ -1,4 +1,9 @@
-export default function HomePage() {
+import { requireUser } from "@/lib/auth/current-user";
+
+export default async function HomePage() {
+  // The proxy only checks the cookie's signature; this also signs out deleted users (#6).
+  await requireUser();
+
   return (
     <section>
       <h1 className="text-2xl font-semibold">Documents</h1>
