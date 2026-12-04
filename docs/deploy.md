@@ -32,6 +32,12 @@ pnpm db:migrate && pnpm db:seed && next build
 Preview deploys share the production database. That is fine for a demo, but a real product would
 give previews their own Neon branch.
 
+## Running a production build without Neon
+
+`PGLITE_DIR=<folder>` makes a production build use a local PGlite database in that folder. The
+end-to-end test (`pnpm test:e2e`) uses it. Never set it on Vercel: without `DATABASE_URL` the
+server would otherwise refuse to start, which is what you want there.
+
 ## Checking a deploy
 
 `GET /api/health` runs `select 1` and returns `{ "ok": true }`, or `503 { "ok": false }` when the

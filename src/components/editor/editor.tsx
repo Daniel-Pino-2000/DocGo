@@ -2,7 +2,7 @@
 
 import { EditorContent, useEditor } from "@tiptap/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Role } from "@/lib/access";
 import type { DocumentContent } from "@/lib/db/schema";
 import { editorExtensions } from "@/lib/editor/extensions";
@@ -22,10 +22,35 @@ type Props = {
 
 const FALLBACK_TITLE = "Untitled document";
 
+/** JSON with object keys sorted, so the same content compares equal whatever order the keys came in. */
+function canonical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, child]) => [key, canonical(child)]),
+  );
+}
+
+/**
+ * The content as a comparable string. Ignores key order (Postgres jsonb reorders keys) and a
+ * trailing empty paragraph (Tiptap adds one when it loads a document), so loading a document
+ * isn't mistaken for an edit and saved (#40).
+ */
+function fingerprint(doc: DocumentContent): string {
+  const content = [...(doc.content ?? [])];
+  while (content.length > 1 && content.at(-1)?.type === "paragraph" && !content.at(-1)?.content) {
+    content.pop();
+  }
+  return JSON.stringify(canonical({ ...doc, content }));
+}
+
 export function Editor({ documentId, initialTitle, initialContent, initialVersion, role, ownerName }: Props) {
   const { status, update, flush } = useAutosave(documentId, initialVersion);
   const [title, setTitle] = useState(initialTitle);
   const conflict = status === "conflict";
+  const lastContent = useRef(fingerprint(initialContent));
 
   const editor = useEditor({
     extensions: editorExtensions,
@@ -35,7 +60,14 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
     editorProps: {
       attributes: { class: "doc-editor", "aria-label": "Document content", role: "textbox" },
     },
-    onUpdate: ({ editor: e }) => update({ content: e.getJSON() as DocumentContent }),
+    onUpdate: ({ editor: e }) => {
+      const content = e.getJSON() as DocumentContent;
+      const next = fingerprint(content);
+      // Load-time normalisation isn't an edit: saving it would bump the version on every open (#40).
+      if (next === lastContent.current) return;
+      lastContent.current = next;
+      update({ content });
+    },
   });
 
   // After a conflict the user's text stays on screen but can't be edited into a lost save.
