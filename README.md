@@ -25,8 +25,9 @@ There are no passwords and no sign-up. Pick a demo account on the sign-in page:
 - **Documents:** create, rename, delete (owner only), and reopen. The dashboard separates **My documents** from **Shared with me**, with a *Shared* badge and the owner's name on shared rows.
 - **Editor** (Tiptap): bold, italic, underline, headings 1–3, bulleted and numbered lists, undo and redo, with keyboard shortcuts shown in each button's tooltip.
 - **Autosave:** saves 800 ms after you stop typing, with a visible *Saving… / Saved / Couldn't save · Retry* status. If the same document was changed somewhere else, the save is rejected (it never overwrites newer work), a banner explains why, and your text stays on screen.
+- **Export:** **Download .md** saves the document as Markdown (underline is kept as `<u>`).
 - **Import:** `.txt`, `.md` and `.docx`, up to 1 MB, as a new editable document. Headings, bold, italic, underline and lists are kept; anything the editor can't show (links, tables, images, scripts) is dropped. Use the **Import file** button or drop a file anywhere on the dashboard.
-- **Sharing:** the owner shares by email with another DocGo user, sees who has access and removes them. Shared users can open and edit but not delete or re-share. A user with no access gets a 404, so a document's existence isn't revealed.
+- **Sharing:** the owner shares by email with another DocGo user as an **Editor** or a **Viewer**, sees who has access, changes roles and removes people. Editors can open and edit; viewers get a read-only document with a *View only* badge; neither can delete or re-share. A user with no access gets a 404, so a document's existence isn't revealed.
 
 ![The editor with every supported format](docs/screenshots/editor.png)
 
@@ -63,16 +64,15 @@ Vercel (Hobby) + Neon (free), both without a credit card. Steps, environment var
 
 ## Status
 
-**Works end to end:** sign-in, create / rename / delete, rich-text editing, autosave with stale-save protection, import of `.txt` / `.md` / `.docx`, sharing and revoking, owned-vs-shared everywhere. The core flow is covered by 81 unit and API tests and one browser test.
+**Works end to end:** sign-in, create / rename / delete, rich-text editing, autosave with stale-save protection, import of `.txt` / `.md` / `.docx`, sharing with editor and viewer roles, Markdown export, owned-vs-shared everywhere, and error, not-found and loading pages. The core flow is covered by 91 unit and API tests and one browser test.
 
 **Incomplete or not done:**
 
-- No polish pass (#18): there are no custom error pages or loading skeletons, only the defaults.
 - If an owner removes your access while you have the document open, your next autosave fails with "Couldn't save" instead of explaining that access was removed.
 - Preview deployments share the production database.
 - A stale save is rejected whole rather than merged, uploads are capped at 1 MB, and there is no rate limiting.
 
-**What I'd build next with 2–4 more hours:** real-time co-editing with Yjs and presence; viewer and editor roles ([#26](https://github.com/Daniel-Pino-2000/DocGo/issues/26)); export to Markdown ([#27](https://github.com/Daniel-Pino-2000/DocGo/issues/27)); version history; real accounts instead of demo sign-in; search and a trash with restore.
+**What I'd build next with 2–4 more hours:** real-time co-editing with Yjs and presence; version history; export to `.docx`; real accounts instead of demo sign-in; search and a trash with restore.
 
 ## More
 
