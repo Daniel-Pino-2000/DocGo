@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Light theme only: dark mode is a deliberate scope cut (docs/plan.md). */
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+}
