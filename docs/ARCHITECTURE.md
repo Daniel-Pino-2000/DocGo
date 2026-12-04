@@ -20,7 +20,7 @@ A cookie-signature check (`src/proxy.ts`) sends signed-out visitors to the sign-
 ```
 users(id, email unique lowercase, name)
 documents(id, owner_id → users, title, content jsonb, version int, created_at, updated_at)
-document_shares(document_id → documents, user_id → users, created_at, PK(document_id, user_id))
+document_shares(document_id → documents, user_id → users, role editor|viewer, created_at, PK(document_id, user_id))
 ```
 
 Deleting a document or a user cascades to the shares. `content` is Tiptap (ProseMirror) JSON.
@@ -29,10 +29,11 @@ Deleting a document or a user cascades to the shares. `content` is Tiptap (Prose
 
 One function, `getDocumentAccess` in `src/lib/access`, decides; every document route and the document page ask it, and `can()` maps a role to an action. Its tests are the most important ones in the repo.
 
-| Action | Owner | Shared user | Anyone else |
-| --- | --- | --- | --- |
-| Open, edit content, rename | yes | yes | 404 |
-| Delete, share, unshare | yes | 403 | 404 |
+| Action | Owner | Editor | Viewer | Anyone else |
+| --- | --- | --- | --- | --- |
+| Open (read) | yes | yes | yes | 404 |
+| Edit content, rename | yes | yes | 403 | 404 |
+| Delete, share, unshare | yes | 403 | 403 | 404 |
 
 No access at all is a 404, not a 403, so the API never reveals that a document exists.
 
@@ -48,7 +49,7 @@ No access at all is a 404, not a 403, so the API never reveals that a document e
 
 ## What was prioritized, and what was cut
 
-The plan (`docs/plan.md`) put depth in editing, saving, import and sharing ahead of breadth. Shipped: all of that, an end-to-end test and CI. Cut on purpose: real-time co-editing, folders, search, trash, viewer roles, export, sign-up and dark mode. Cut for time: the polish pass (#18), meaning custom error pages and loading skeletons.
+The plan (`docs/plan.md`) put depth in editing, saving, import and sharing ahead of breadth. Shipped: all of that, an end-to-end test and CI. Cut on purpose: real-time co-editing, folders, search, trash, sign-up and dark mode. Viewer roles, Markdown export and the polish pass (error and not-found pages, loading skeletons, titles, favicon) were first cut and then built once the core was done.
 
 ## Known limits
 

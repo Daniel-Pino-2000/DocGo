@@ -26,7 +26,7 @@ This is drafted from the record: each pull request has an **AI notes** section, 
 - **Duplicated route preamble** ([#39](https://github.com/Daniel-Pino-2000/DocGo/pull/39)): the share routes copied the sign-in / id / access code; it became `authorizeDocument()` and the existing routes moved onto it.
 - **A bug the browser test found** ([#41](https://github.com/Daniel-Pino-2000/DocGo/pull/41), issue #40): opening a document saved it, because Tiptap's load-time trailing paragraph counted as an edit. Two fixes failed (key order differs between Postgres `jsonb` and the editor; `onCreate` fires after the first update) before a canonical comparison worked. It was found by logging both browsers' save requests, not by guessing.
 - **A blocked command** ([#33](https://github.com/Daniel-Pino-2000/DocGo/pull/33)): the AI tried to stop a dev server by killing every `node.exe`; the permission classifier refused because other sessions run Node, so it ran the server as one tracked background task.
-- **Reading a green check too generously:** a "pass" from Vercel on a PR only meant the build worked; the live app still returned 503 until `DATABASE_URL` was set and the site redeployed. I now check `/api/health` on the live URL, not the check mark. <!-- developer: confirm this matches what you saw. -->
+- **Reading a green check too generously:** a "pass" from Vercel on a PR only meant the build worked; the live app still returned 503. The Vercel runtime log showed why (the `SESSION_SECRET` value was shorter than the 32 characters the app requires). I now check `/api/health` and the logs on the live URL, not the check mark. <!-- developer: confirm this matches what you saw. -->
 
 ## How I verified correctness, UX and reliability
 

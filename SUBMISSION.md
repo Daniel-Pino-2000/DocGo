@@ -18,7 +18,7 @@
 | This file | [SUBMISSION.md](SUBMISSION.md) |
 | Video link | [VIDEO_URL.txt](VIDEO_URL.txt) |
 | Screenshots | [docs/screenshots/](docs/screenshots/) |
-| Tests | `src/**/*.test.ts` (81 unit and API tests), `e2e/` (Playwright), `test/fixtures/` |
+| Tests | `src/**/*.test.ts` (91 unit and API tests), `e2e/` (Playwright), `test/fixtures/` |
 | Deploy notes | [docs/deploy.md](docs/deploy.md) |
 | Original plan | [docs/plan.md](docs/plan.md) |
 
@@ -42,8 +42,8 @@ Node 22+ and pnpm, then `pnpm install && pnpm dev`, with no database or environm
 
 ## Status
 
-**Works:** sign-in, create / rename / delete, rich-text editing with autosave and stale-save protection, `.txt` / `.md` / `.docx` import, sharing and revoking, owned-vs-shared everywhere, an end-to-end test and CI.
+**Works:** sign-in, create / rename / delete, rich-text editing with autosave and stale-save protection, `.txt` / `.md` / `.docx` import, sharing with editor and viewer roles, Markdown export, owned-vs-shared everywhere, error and loading pages, an end-to-end test and CI.
 
-**Incomplete:** no polish pass (custom error pages, loading skeletons); losing access while a document is open shows a generic save error; preview deployments share the production database; no rate limiting.
+**Incomplete:** losing access while a document is open shows a generic save error; preview deployments share the production database; no rate limiting.
 
-**Next, with 2–4 more hours:** real-time co-editing with Yjs and presence, viewer and editor roles, export to Markdown, version history, and real accounts.
+**Next, with 2–4 more hours:** real-time co-editing with Yjs and presence, version history, and real accounts.
