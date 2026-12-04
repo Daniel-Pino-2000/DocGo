@@ -11,11 +11,11 @@ the final check on the live site passed, and `docs/AI_WORKFLOW.md` is finished.
 Open [docs/AI_WORKFLOW.md](AI_WORKFLOW.md). It is written in first person as you. If something is not how
 you remember it, change that line. Only keep what is true for you.
 
-## 2. Record the video (20 minutes)
+## 2. Record the video (15 minutes)
 
 1. Open [docs/video-script.md](video-script.md). It has the timings and what to say.
 2. Open two browser windows side by side on <https://docgo-blush.vercel.app>: one normal window (Alice) and one private window (Bob). Sign in with the one-click buttons.
-3. Record with [Loom](https://www.loom.com) (free, 5-minute limit). Click "Record", pick "Screen", and start. Do one try first, then record for real. Small slips are fine.
+3. Record with [Loom](https://www.loom.com) (free, 5-minute limit; aim for 3½ minutes). Click "Record", pick "Screen", and start. Do one try first, then record for real. Small slips are fine.
 4. Never show the Vercel or Neon settings pages.
 5. Copy the share link Loom gives you. Open it in a private window to check that it plays without signing in.
 
