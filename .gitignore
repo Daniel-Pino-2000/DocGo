@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# Next.js / build
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# local database (PGlite)
+.data/
+
+# tests
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# env
+.env
+.env*.local
+
+# Vercel
+.vercel/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code worktrees
+.claude/worktrees/
+.claude/settings.local.json
