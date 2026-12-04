@@ -24,7 +24,7 @@ function ToolbarButton({ label, shortcut, active, disabled, onClick, children }:
       // Keep the editor's selection; a click on a button would otherwise blur it first.
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className="flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 disabled:opacity-40 aria-pressed:bg-blue-100 aria-pressed:text-blue-900"
+      className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-md px-2 text-sm text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 disabled:opacity-40 aria-pressed:bg-blue-100 aria-pressed:text-blue-900"
     >
       {children}
     </button>
@@ -34,7 +34,7 @@ function ToolbarButton({ label, shortcut, active, disabled, onClick, children }:
 type TextStyle = "paragraph" | "1" | "2" | "3";
 
 function Divider() {
-  return <span aria-hidden="true" className="mx-1 h-5 w-px bg-slate-200" />;
+  return <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-slate-200" />;
 }
 
 export function Toolbar({ editor }: { editor: Editor }) {
@@ -68,7 +68,8 @@ export function Toolbar({ editor }: { editor: Editor }) {
     <div
       role="toolbar"
       aria-label="Formatting"
-      className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-1"
+      // Scrolls sideways on narrow screens instead of wrapping into several rows (#18).
+      className="sticky top-0 z-10 flex items-center gap-0.5 overflow-x-auto rounded-lg border border-slate-200 bg-white p-1"
     >
       <ToolbarButton label="Undo" shortcut="Ctrl/⌘+Z" disabled={!state.canUndo} onClick={() => chain().undo().run()}>
         ↶
@@ -82,7 +83,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
         title="Text style"
         value={state.textStyle}
         onChange={(event) => setTextStyle(event.target.value as TextStyle)}
-        className="h-9 rounded-md border border-slate-200 bg-white px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+        className="h-9 shrink-0 rounded-md border border-slate-200 bg-white px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
       >
         <option value="paragraph">Normal</option>
         <option value="1">Heading 1</option>

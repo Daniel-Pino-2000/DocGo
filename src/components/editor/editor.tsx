@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Role } from "@/lib/access";
 import type { DocumentContent } from "@/lib/db/schema";
 import { editorExtensions } from "@/lib/editor/extensions";
+import { htmlToMarkdown, markdownFileName } from "@/lib/export/markdown";
 import { ShareDialog } from "@/components/share-dialog";
 import { SaveStatus } from "./save-status";
 import { Toolbar } from "./toolbar";
@@ -87,6 +88,17 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
     return () => window.removeEventListener("keydown", saveNow);
   }, [flush]);
 
+  /** Downloads the document as Markdown, converted in the browser from what the editor shows (#27). */
+  function downloadMarkdown() {
+    if (!editor) return;
+    const blob = new Blob([htmlToMarkdown(editor.getHTML())], { type: "text/markdown;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = markdownFileName(title);
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
   function changeTitle(value: string) {
     setTitle(value);
     // The API rejects an empty title, so only a real one is saved while typing.
@@ -113,8 +125,16 @@ export function Editor({ documentId, initialTitle, initialContent, initialVersio
             {role === "owner" ? "Owner" : `Shared with you by ${ownerName}`}
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Only the owner can share; the API enforces it too (#15). */}
+          <button
+            type="button"
+            onClick={downloadMarkdown}
+            disabled={!editor}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60"
+          >
+            Download .md
+          </button>
           {role === "owner" && <ShareDialog documentId={documentId} />}
           <SaveStatus status={status} onRetry={() => void flush()} />
         </div>
