@@ -30,7 +30,8 @@ export function getDb(): Promise<Db> {
 
 async function openDb(): Promise<Db> {
   // In production this throws a clear error when DATABASE_URL is missing, instead of trying to
-  // create a PGlite database on Vercel's read-only file system (#7).
+  // create a PGlite database on Vercel's read-only file system (#7). PGLITE_DIR is the one
+  // explicit way around that, for the end-to-end test server (#17).
   const { databaseUrl } = parseServerEnv();
   const connection = connectFromEnv();
   if (!databaseUrl) {

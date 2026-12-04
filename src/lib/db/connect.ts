@@ -52,8 +52,13 @@ export function connectPglite(dataDir?: string): Connection {
   };
 }
 
-/** Neon when `DATABASE_URL` is set, otherwise the local PGlite database in `.data/pglite`. */
+/**
+ * Neon when `DATABASE_URL` is set, otherwise PGlite on disk: in `PGLITE_DIR` when that is set
+ * (the end-to-end test uses a throwaway folder, #17), else `.data/pglite`.
+ */
 export function connectFromEnv(env: NodeJS.ProcessEnv = process.env): Connection {
   const url = env.DATABASE_URL?.trim();
-  return url ? connectNeon(url) : connectPglite(LOCAL_DATA_DIR);
+  if (url) return connectNeon(url);
+  const dir = env.PGLITE_DIR?.trim();
+  return connectPglite(dir ? path.resolve(dir) : LOCAL_DATA_DIR);
 }
