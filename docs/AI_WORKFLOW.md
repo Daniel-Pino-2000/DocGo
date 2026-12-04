@@ -1,42 +1,44 @@
 # How I used AI
 
-This is drafted from the record: each pull request has an **AI notes** section, written when the change was made. The links point at those PRs. <!-- developer: read this once end to end, then rewrite the parts that don't sound like you. -->
+I built DocGo with Claude Code, the desktop app. It wrote most of the code, and I steered it, checked its work and made the product decisions. The links below go to the pull requests where each example is written down in the "AI notes" section.
 
-## Tools used
+## Tools I used
 
-- **Claude Code in the desktop app** for everything: the plan and issue list up front, then implementing each issue on its own branch and PR, running the checks, and verifying UI changes in the built-in browser at desktop and 375 px width.
-- An **issue loop** (one session per issue: branch, PR, CI, merge) for issues #2–#6. When the cold start of each new session started eating the usage limit, I switched to one session working through the remaining issues in grouped PRs (#7 and then pairs and triples such as #8 + #9). Fewer, larger PRs still each say `Closes #…` and carry AI notes.
-- `CLAUDE.md` holds the house rules the AI had to follow (see Guardrails). <!-- developer: add any other tool you used (ChatGPT, Copilot, a plain editor...) and what for. -->
+- **Claude Code (desktop app)** for all of it: turning the brief into a plan and a list of GitHub issues, writing the code, running the checks, and opening each change as a pull request.
+- **Its built-in browser** to try every screen myself, on a laptop-size window and on a phone-size window, signed in as two different users.
+- **A rules file (`CLAUDE.md`)** that I kept in the repo so the AI followed the same rules every time.
 
-## Where AI sped things up
+At the start, a separate session handled one issue each (issues #2 to #6). That used up my usage limit too fast, because every new session had to read the whole project again. So I switched to one session and grouped related issues into one pull request. Each pull request still says which issues it closes and has its own AI notes.
 
-- **Scaffolding and CI** ([#29](https://github.com/Daniel-Pino-2000/DocGo/pull/29), [#31](https://github.com/Daniel-Pino-2000/DocGo/pull/31)): Next.js, Tailwind, Vitest and the four-step CI workflow.
-- **Schema, migrations, seed and sign-in** ([#32](https://github.com/Daniel-Pino-2000/DocGo/pull/32), [#33](https://github.com/Daniel-Pino-2000/DocGo/pull/33), [#34](https://github.com/Daniel-Pino-2000/DocGo/pull/34)): Drizzle on PGlite and Neon, and a signed session cookie.
-- **The access module and documents API with their tests** ([#36](https://github.com/Daniel-Pino-2000/DocGo/pull/36)), and the **sharing API** ([#39](https://github.com/Daniel-Pino-2000/DocGo/pull/39)): the rules table became test cases almost one to one.
-- **Dashboard, editor and autosave** ([#37](https://github.com/Daniel-Pino-2000/DocGo/pull/37)), including the fake-timer tests for the save queue.
-- **Import converters, fixtures and the drag-and-drop UI** ([#38](https://github.com/Daniel-Pino-2000/DocGo/pull/38)).
-- **The end-to-end test, CI job and docs** ([#41](https://github.com/Daniel-Pino-2000/DocGo/pull/41), and the docs PR).
+## Where AI saved me time
+
+- **Setup and CI** ([#29](https://github.com/Daniel-Pino-2000/DocGo/pull/29), [#31](https://github.com/Daniel-Pino-2000/DocGo/pull/31)): the Next.js app, Tailwind, tests, and the build check that runs on every pull request.
+- **Database and sign-in** ([#32](https://github.com/Daniel-Pino-2000/DocGo/pull/32), [#33](https://github.com/Daniel-Pino-2000/DocGo/pull/33), [#34](https://github.com/Daniel-Pino-2000/DocGo/pull/34)): the tables, the demo users, and the signed session cookie.
+- **Who can do what, and the documents API** ([#36](https://github.com/Daniel-Pino-2000/DocGo/pull/36)): I wrote the rules as a table, and the AI turned each row into a test.
+- **Dashboard, editor and autosave** ([#37](https://github.com/Daniel-Pino-2000/DocGo/pull/37)), **file import** ([#38](https://github.com/Daniel-Pino-2000/DocGo/pull/38)) and **sharing** ([#39](https://github.com/Daniel-Pino-2000/DocGo/pull/39)).
+- **The browser test, polish, export and viewer roles** ([#41](https://github.com/Daniel-Pino-2000/DocGo/pull/41), [#43](https://github.com/Daniel-Pino-2000/DocGo/pull/43), [#44](https://github.com/Daniel-Pino-2000/DocGo/pull/44)), and the documentation.
 
 ## What I changed or rejected
 
-- **Next.js defaults** ([#29](https://github.com/Daniel-Pino-2000/DocGo/pull/29)): the scaffold turned on Cache Components and partial prefetching. The AI read the bundled Next 16 docs and switched them off instead of building around them, because every page depends on the signed-in user.
-- **"One `db` export"** ([#32](https://github.com/Daniel-Pino-2000/DocGo/pull/32)): the issue asked for it; the AI argued for an async `getDb()`, since a module-level PGlite would block on migrations and could be opened by several build workers at once.
-- **A wrong claim in a comment** ([#33](https://github.com/Daniel-Pino-2000/DocGo/pull/33)): the seed's comment said it never re-creates documents. A test showed that a user with no documents gets the welcome document back, so the comment and a test were corrected.
-- **Autosave design** ([#37](https://github.com/Daniel-Pino-2000/DocGo/pull/37)): the first version restored a failed save over newer typing. It now puts the failed changes underneath whatever was typed meanwhile, and a 409 freezes the editor so later text can't silently go unsaved.
-- **Duplicated route preamble** ([#39](https://github.com/Daniel-Pino-2000/DocGo/pull/39)): the share routes copied the sign-in / id / access code; it became `authorizeDocument()` and the existing routes moved onto it.
-- **A bug the browser test found** ([#41](https://github.com/Daniel-Pino-2000/DocGo/pull/41), issue #40): opening a document saved it, because Tiptap's load-time trailing paragraph counted as an edit. Two fixes failed (key order differs between Postgres `jsonb` and the editor; `onCreate` fires after the first update) before a canonical comparison worked. It was found by logging both browsers' save requests, not by guessing.
-- **A blocked command** ([#33](https://github.com/Daniel-Pino-2000/DocGo/pull/33)): the AI tried to stop a dev server by killing every `node.exe`; the permission classifier refused because other sessions run Node, so it ran the server as one tracked background task.
-- **Reading a green check too generously:** a "pass" from Vercel on a PR only meant the build worked; the live app still returned 503. The Vercel runtime log showed why (the `SESSION_SECRET` value was shorter than the 32 characters the app requires). I now check `/api/health` and the logs on the live URL, not the check mark. <!-- developer: confirm this matches what you saw. -->
+- **A setting I didn't want** ([#29](https://github.com/Daniel-Pino-2000/DocGo/pull/29)): the starter project turned on caching features that don't help here, because every page depends on who is signed in. The AI read the Next.js docs and turned them off instead of building around them.
+- **A different design than the issue said** ([#32](https://github.com/Daniel-Pino-2000/DocGo/pull/32)): I asked for one database object. The AI explained that the local database has to run its setup first, and suggested a function instead. I accepted that.
+- **A wrong comment** ([#33](https://github.com/Daniel-Pino-2000/DocGo/pull/33)): the AI wrote that the seed never recreates documents. A test showed it does when a user has none, so the comment and a test were fixed.
+- **Autosave** ([#37](https://github.com/Daniel-Pino-2000/DocGo/pull/37)): the first version could overwrite newer typing after a failed save. It now keeps the newest text. When a save is rejected because the document changed elsewhere, the editor locks, so nobody keeps typing text that can never be saved.
+- **Repeated code** ([#39](https://github.com/Daniel-Pino-2000/DocGo/pull/39)): the sharing routes copied the same sign-in and permission checks. I had the AI move them into one helper.
+- **A bug the browser test found** ([#41](https://github.com/Daniel-Pino-2000/DocGo/pull/41), issue #40): just opening a document saved it, which caused false "changed elsewhere" warnings for the other person. Two of the AI's first fixes did not work. The one that did came from logging what both browsers were sending, not from guessing.
+- **A command that was blocked** ([#33](https://github.com/Daniel-Pino-2000/DocGo/pull/33)): the AI tried to stop a test server by closing every Node process. The safety check refused, because other sessions use Node too. It stopped only its own server instead.
+- **A green check that was misleading:** Vercel showed a pass on my pull requests, but the live site returned an error. The Vercel logs showed my `SESSION_SECRET` was too short. After I fixed it, I checked the live site and the logs myself instead of trusting the check mark.
 
-## How I verified correctness, UX and reliability
+## How I checked that it works
 
-- **Tests per layer:** unit tests for pure logic (save queue, relative time, import conversion, env parsing); API tests that call the route handlers with real `Request` objects on in-memory PGlite; and one Playwright test of the whole flow across two browser contexts.
-- **The CI gate:** lint, typecheck, tests and build on every PR, plus the end-to-end job, before every merge.
-- **Browser checks as different users** at desktop and 375 px width, including the stale-tab conflict, drag-and-drop import and the share / remove flow.
-- **Reading the diffs** and the AI notes of each PR, and listing what could not be checked under "Still to check" instead of calling it done.
+- **Tests at each level:** small tests for the logic (autosave, import, permissions), tests that call the API the way a browser would, and one browser test that goes through the whole flow with two users.
+- **A check before every merge:** lint, types, tests and a build run automatically, and the browser test runs too.
+- **My own tries in the browser:** as Alice and Bob, on a laptop-size and a phone-size window. This includes the same document open in two tabs, importing each file type, and sharing, changing a role and removing access.
+- **A final run on the live site** after the last deploy: formatting, imports, sharing, the viewer role, the stale-tab warning, download, phone width, and the server logs.
+- **Reading the code changes** and the AI notes, and writing down what I could not check, instead of saying it was done.
 
-## Guardrails
+## Rules I set
 
-- **`CLAUDE.md`:** the stack, the "everything must be free" rule, error format, "every document access goes through the access module", and no secrets in a public repo.
-- **One issue per branch and PR, merge commits, `Closes #N`**, and a written plan with a cut line: after sharing, skip polish and stretch work, keep the end-to-end test, write the docs.
-- **The timebox:** ask for the smallest working slice and file the rest as an issue, not a bigger PR.
+- **House rules in `CLAUDE.md`:** keep everything free, return errors in one format, check permissions in one place, and never put secrets in the public repo.
+- **One topic per pull request**, written down with what was tested and what was not.
+- **A time limit and a cut line:** do the core first, and only add extras like roles, export and polish once the core worked.
