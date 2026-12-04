@@ -34,3 +34,8 @@ Thumbs.db
 # Claude Code worktrees
 .claude/worktrees/
 .claude/settings.local.json
+
+# keys and debug logs
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
