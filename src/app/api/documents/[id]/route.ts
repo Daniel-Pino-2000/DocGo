@@ -1,30 +1,17 @@
 import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { ConflictError, NotFoundError, requireAccess, UnauthenticatedError } from "@/lib/access";
+import { ConflictError, NotFoundError } from "@/lib/access";
+import { authorizeDocument } from "@/lib/api/authorize-document";
 import { jsonError } from "@/lib/api/errors";
 import { handleRouteError } from "@/lib/api/route-error";
-import { getCurrentUser } from "@/lib/auth/current-user";
-import { getDb } from "@/lib/db";
 import { documents } from "@/lib/db/schema";
-import { documentIdSchema, updateDocumentSchema } from "@/lib/validation/documents";
+import { updateDocumentSchema } from "@/lib/validation/documents";
 
 type Context = { params: Promise<{ id: string }> };
 
-/** Checks sign-in and the id, then the access rule; the one preamble every handler shares. */
-async function authorize(context: Context, action: "read" | "edit" | "delete") {
-  const user = await getCurrentUser();
-  if (!user) throw new UnauthenticatedError();
-  const id = documentIdSchema.safeParse((await context.params).id);
-  if (!id.success) throw new NotFoundError();
-  const db = await getDb();
-  const access = await requireAccess(db, user.id, id.data, action);
-  return { db, access };
-}
-
 export async function GET(_request: Request, context: Context): Promise<NextResponse> {
   try {
-    const result = await authorize(context, "read");
-    const { access } = result;
+    const { access } = await authorizeDocument(context.params, "read");
     return NextResponse.json({ document: access.document, role: access.role });
   } catch (error) {
     return handleRouteError(error);
@@ -34,8 +21,7 @@ export async function GET(_request: Request, context: Context): Promise<NextResp
 /** Rename and/or save content. `version` must match the stored one, or the save is a 409 (#12). */
 export async function PATCH(request: Request, context: Context): Promise<NextResponse> {
   try {
-    const result = await authorize(context, "edit");
-    const { db, access } = result;
+    const { db, access } = await authorizeDocument(context.params, "edit");
 
     const body: unknown = await request.json().catch(() => null);
     const parsed = updateDocumentSchema.safeParse(body);
@@ -71,8 +57,7 @@ export async function PATCH(request: Request, context: Context): Promise<NextRes
 /** Owner only; the shares go with it (ON DELETE CASCADE). */
 export async function DELETE(_request: Request, context: Context): Promise<NextResponse> {
   try {
-    const result = await authorize(context, "delete");
-    const { db, access } = result;
+    const { db, access } = await authorizeDocument(context.params, "delete");
     await db.delete(documents).where(eq(documents.id, access.document.id));
     return new NextResponse(null, { status: 204 });
   } catch (error) {
